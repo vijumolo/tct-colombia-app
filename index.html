@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCT Colombia - Cronometraje Electrónico</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TCT Colombia">
+    <link rel="apple-touch-icon" href="logo-tct.png">
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .title-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        /* Section Styles */
+        .events-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e1e8ed;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-header h2 {
+            color: #4a5568;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .section-header h2 i {
+            color: #c8a2c8;
+            margin-right: 10px;
+        }
+
+
+
+        /* Year Selector */
+        .year-selector select {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            color: #4a5568;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Events Container */
+        .events-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .event-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #e1e8ed;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #28a745, #c8a2c8, #dc3545);
+        }
+
+        .event-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .event-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-visit {
+            background: linear-gradient(135deg, #007bff, #6610f2);
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-visit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        /* No Events State */
+        .no-events {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .no-events i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #c8a2c8;
+        }
+
+        .no-events p {
+            font-size: 1.2rem;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+            border-left: 4px solid #28a745;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            border-left-color: #dc3545;
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+        }
+
+        .toast.error .toast-icon {
+            color: #dc3545;
+        }
+
+        .toast:not(.error) .toast-icon {
+            color: #28a745;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-section {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .title-section h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+            
+            .events-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .add-event-section,
+            .events-section {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .title-section h1 {
+                font-size: 1.5rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img class="logo" src="logo-tct.png" alt="TCT Colombia Logo" width="80" height="80">
+                    <div class="title-section">
+                        <h1>TCT Colombia</h1>
+                        <p class="subtitle">Innovando el Cronometraje Electrónico Colombiano</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+
+
+            <!-- Events Display Section -->
+            <section class="events-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar-check"></i> Eventos por Año</h2>
+                    <div class="year-selector">
+                        <select id="yearFilter" onchange="filterByYear()">
+                            <!-- Years will be populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="events-container" id="eventsContainer">
+                    <!-- Events will be loaded here -->
+                </div>
+                
+                <div class="no-events" id="noEvents" style="display: none;">
+                    <i class="fas fa-calendar-times"></i>
+                    <p>No hay eventos registrados para este año</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+
+
+    <script>
+        // Global variables
+        let currentYear = 2025;
+
+        // DOM Elements
+        const yearFilter = document.getElementById('yearFilter');
+        const eventsContainer = document.getElementById('eventsContainer');
+        const noEvents = document.getElementById('noEvents');
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadYears();
+            loadEvents(currentYear);
+        });
+
+        // Load available years
+        function loadYears() {
+            const eventsData = getEventsData();
+            const years = Object.keys(eventsData);
+            
+            // Include all years from 2025 to 2050
+            const allYears = new Set([...years]);
+            
+            // Add years from 2025 to 2050
+            for (let year = 2025; year <= 2050; year++) {
+                allYears.add(year.toString());
+            }
+            
+            const sortedYears = Array.from(allYears).sort((a, b) => b - a);
+            
+            yearFilter.innerHTML = '';
+            sortedYears.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year == currentYear) {
+                    option.selected = true;
+                }
+                yearFilter.appendChild(option);
+            });
+        }
+
+        // Filter events by year
+        function filterByYear() {
+            currentYear = yearFilter.value;
+            loadEvents(currentYear);
+        }
+
+        // Get events data from localStorage
+        function getEventsData() {
+            const data = localStorage.getItem('tctEventsData');
+            return data ? JSON.parse(data) : { 2025: [] };
+        }
+
+        // Save events data to localStorage
+        function saveEventsData(data) {
+            localStorage.setItem('tctEventsData', JSON.stringify(data));
+        }
+
+        // Load events for specific year
+        function loadEvents(year) {
+            const eventsData = getEventsData();
+            const events = eventsData[year] || [];
+            displayEvents(events);
+        }
+
+        // Display events in the container
+        function displayEvents(events) {
+            eventsContainer.innerHTML = '';
+            
+            if (events.length === 0) {
+                noEvents.style.display = 'block';
+                return;
+            }
+            
+            noEvents.style.display = 'none';
+            
+            events.forEach(event => {
+                const eventCard = createEventCard(event);
+                eventsContainer.appendChild(eventCard);
+            });
+        }
+
+        // Create event card element
+        function createEventCard(event) {
+            const card = document.createElement('div');
+            card.className = 'event-card';
+            
+            card.innerHTML = `
+                ${event.image ? `<img src="${event.image}" alt="${event.name}" class="event-image">` : ''}
+                <h3 class="event-name">${event.name}</h3>
+                <div class="event-actions">
+                    <a href="${event.url}" target="_blank" class="btn-visit">
+                        <i class="fas fa-external-link-alt"></i> Visitar App
+                    </a>
+                </div>
+            `;
+            
+            return card;
+        }
+
+
+    </script>
+</body>
+</html>
